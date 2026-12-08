@@ -31,7 +31,6 @@ Aplikasi web pengingat jadwal dan manajemen prioritas berbasis **Laravel** denga
    ```bash
    composer install
    npm install
-   Salin konfigurasi environment & generate key:
 
 2. **Salin konfigurasi environment & generate key:**
     ```bash
