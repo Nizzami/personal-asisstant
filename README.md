@@ -1,58 +1,51 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# My Command Center — Personal AI Schedule Reminder
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web pengingat jadwal dan manajemen prioritas berbasis **Laravel** dengan antarmuka **My Command Center**. Pengguna dapat mencatat jadwal lewat *chat* bahasa Indonesia alami, melampirkan surat undangan atau foto/dokumen pendukung, menyusun prioritas jadwal otomatis, serta mengedit, menandai selesai, atau menghapus jadwal.
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+* **Chat Intake Jadwal Bahasa Indonesia:** Parsing pesan teks seperti tanggal spesifik + bulan, nama hari (`senin`–`minggu`), relatif waktu (`hari ini`, `besok`, `lusa`), serta format jam (`pagi`, `siang`, `sore`, `malam`, `HH:MM`).
+* **Lampiran Surat Undangan & Dokumen:** Unggah file `PDF`, `DOC`, `DOCX`, `TXT`, `MD`, `JPG`, `JPEG`, `PNG`, atau `WEBP` melalui *chat* untuk disimpan ke penyimpanan publik dan dikaitkan ke jadwal maupun riwayat pesan (termasuk ekstraksi teks dasar pada file teks/PDF berbasis teks).
+* **Penghitungan Prioritas Otomatis:** Menghitung skor prioritas (`0–100`) dan level (`high`, `medium`, `low`) berdasarkan kedekatan waktu mulai, urgensi, dan tingkat kepentingan jadwal.
+* **Pengingat 24 Jam Ke Depan:** Menampilkan daftar jadwal yang akan dimulai dalam 24 jam ke depan beserta waktu pengingat (`remind_at`).
+* **Manajemen Jadwal Langsung:** Menandai jadwal selesai, mengedit tanggal/jam mulai serta level prioritas secara *inline*, dan menghapus jadwal beserta file lampirannya.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Arsitektur & Stack Teknologi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+* **Backend:** PHP, Laravel, Eloquent ORM, MySQL
+* **Frontend:** Blade, Tailwind CSS, Vite
+* **Lapisan Service & Controller:**
+  * `App\Services\ScheduleParserService` — mengekstrak tanggal, jam, judul, serta metadata jadwal dari teks chat dan lampiran.
+  * `App\Services\PriorityCalculatorService` — menghitung skor dan level prioritas jadwal.
+  * `App\Http\Controllers\CommandCenterController` — menangani tampilan *command center*, proses *chat* + *upload* file, pembaruan jadwal, penyelesaian, dan penghapusan.
 
-## Learning Laravel
+## Struktur Tabel Utama
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+* `schedules` — menyimpan data jadwal (`title`, `notes`, `starts_at`, `ends_at`, `remind_at`, `location`, `attachment_path`, `attachment_name`, `attachment_mime`, `urgency`, `importance`, `priority_score`, `priority_level`, `status`, `reminded_at`).
+* `schedule_messages` — menyimpan riwayat percakapan pengguna dan balasan asisten beserta lampiran dan hasil *parsing*.
+* `schedule_actions` — skema pendukung aksi terkait jadwal.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Instalasi & Menjalankan di Lokal
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. **Install dependensi & aset frontend:**
+   ```bash
+   composer install
+   npm install
+   Salin konfigurasi environment & generate key:
 
-## Agentic Development
+2. **Salin konfigurasi environment & generate key:**
+    ```bash
+    copy .env.example .env
+    php artisan key:generate
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+3. **Atur koneksi database di .env (misalnya DB_DATABASE=assistant), lalu jalankan migrasi dan storage link:**
+    ```Bash
+    php artisan migrate
+    php artisan storage:link
 
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+4. **Build aset & jalankan server pengembangan:**
+    ```Bash
+    npm run build
+    php artisan serve
+    
+Akses aplikasi: Buka /command-center setelah login.
